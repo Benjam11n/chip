@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { type SubmitEvent, useState, useTransition } from "react";
 
 import { Button, buttonClass } from "~/components/ui/button.tsx";
@@ -31,6 +31,8 @@ const STAKE_PRESETS: Stakes[] = [
 
 function NewTablePage() {
   const navigate = useNavigate();
+  // Until then the browser would send the form itself, and start nothing.
+  const hydrated = useHydrated();
   const [stakes, setStakes] = useState(DEFAULT_STAKES);
   const rememberedName = useBrowserValue(savedName);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +108,7 @@ function NewTablePage() {
               name="name"
             />
           </Field>
-          <fieldset>
+          <fieldset disabled={!hydrated}>
             <legend className="mb-2 text-sm font-medium">Stakes</legend>
             <div className="grid grid-cols-3 gap-2">
               {STAKE_PRESETS.map((s) => (
@@ -136,7 +138,13 @@ function NewTablePage() {
               {error}
             </p>
           )}
-          <Button className="w-full" disabled={pending} size="lg" type="submit" variant="primary">
+          <Button
+            className="w-full"
+            disabled={!hydrated || pending}
+            size="lg"
+            type="submit"
+            variant="primary"
+          >
             {pending ? "Starting the table…" : "Start table"}
           </Button>
         </form>

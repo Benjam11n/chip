@@ -63,7 +63,7 @@ test("the server refuses commands from people who may not give them", async ({ b
   /** Speaks to the table directly, skipping the interface. */
   const replies = await ben.evaluate(
     async ([table]) => {
-      const socket = new WebSocket(`ws://${location.host}/ws/${table}`);
+      const socket = new WebSocket(`${location.origin.replace(/^http/, "ws")}/ws/${table}`);
       const next = () =>
         new Promise<Record<string, any>>((resolve) =>
           socket.addEventListener("message", (e) => resolve(JSON.parse(e.data)), { once: true }),
@@ -147,6 +147,25 @@ test("the landing page leads to a new table or an existing one", async ({ browse
   await page.goto("/");
   await page.getByRole("link", { name: "Start a table" }).first().click();
   await expect(page.getByRole("heading", { name: "Start a table" })).toBeVisible();
+});
+
+test("a table waits for a slow page, and keeps what was typed", async ({ browser }) => {
+  const page = await phone(browser);
+  const slow = Promise.withResolvers<void>();
+  await page.route(/\.js$/, async (route) => {
+    await slow.promise;
+    await route.continue();
+  });
+  await page.goto("/new", { waitUntil: "commit" });
+  await page.getByLabel("Your name").fill("Ana");
+  // The browser would send the form itself, and start nothing.
+  await page.getByLabel("Your name").press("Enter");
+  await expect(page.getByRole("button", { name: "Start table" })).toBeDisabled();
+  await expect(page.getByLabel("Small blind")).toBeDisabled();
+  slow.resolve();
+  await page.getByRole("button", { name: "Start table" }).click();
+  await expect(page).toHaveURL(/\/t\/\w{5}$/);
+  await expect(panel(page).getByText("Ana", { exact: true })).toBeVisible();
 });
 
 test("a move sent down a dead connection is noticed, not shown as done", async ({ browser }) => {
