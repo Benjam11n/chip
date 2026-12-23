@@ -1,7 +1,7 @@
 import { Popover } from "@base-ui/react/popover";
 
 import { Amount } from "~/components/ui/amount.tsx";
-import { waitingOn } from "~/engine/hand.ts";
+import { roundStatus } from "~/engine/hand.ts";
 import { winnings } from "~/engine/pots.ts";
 import { handInProgress, seated } from "~/engine/table.ts";
 import type { Hand, Player, Table } from "~/engine/types.ts";
@@ -20,8 +20,31 @@ function clockwiseFrom(table: Table, viewer: string | null | undefined): Player[
 /** Up to five share a row. More than that split into two rows as evenly as they can. */
 const columnsFor = (count: number) => (count <= 5 ? count : Math.ceil(count / 2));
 
-/** Someone in the hand. Tapping them shows the numbers you only need now and then. */
-function InHand({
+const SPOKEN_STATUS = { waiting: "still to act", in: "in", folded: "folded" };
+
+/** The numbers you only need now and then. */
+function OpponentNumbers({ player, hand }: { player: Player; hand: Hand }) {
+  return (
+    <Popover.Portal>
+      <Popover.Positioner className="z-30" collisionPadding={12} sideOffset={6}>
+        <Popover.Popup className="min-w-40 rounded-2xl bg-control px-4 py-3 text-sm shadow-xl ring-1 shadow-black/40 ring-line transition duration-150 ease-out focus-visible:outline-none data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0">
+          <Popover.Title className="font-semibold">{player.name}</Popover.Title>
+          <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-5 gap-y-0.5">
+            <dt className="text-dim">Chips left</dt>
+            <dd className="text-right font-semibold">{formatChips(player.stack)}</dd>
+            <dt className="text-dim">In this hand</dt>
+            <dd className="text-right font-semibold">
+              {formatChips(hand.committed[player.id] ?? 0)}
+            </dd>
+          </dl>
+        </Popover.Popup>
+      </Popover.Positioner>
+    </Popover.Portal>
+  );
+}
+
+/** Someone in the hand. Tapping them shows their numbers. */
+function OpponentInHand({
   player,
   table,
   hand,
@@ -32,27 +55,25 @@ function InHand({
   hand: Hand;
   large: boolean;
 }) {
-  const folded = hand.folded.includes(player.id);
-  const waiting = waitingOn(table).includes(player.id);
-  const allIn = !folded && player.stack === 0;
+  const status = roundStatus(table, hand, player.id);
+  const allIn = status !== "folded" && player.stack === 0;
   const bet = hand.bets[player.id] ?? 0;
-  const status = folded ? "folded" : waiting ? "waiting" : "in";
   const isDealer = table.button === player.id;
   const spoken = [
     isDealer && "dealer",
-    folded ? "folded" : waiting ? "still to act" : allIn ? "all in" : "in",
+    allIn ? "all in" : SPOKEN_STATUS[status],
     bet > 0 && `bet ${formatChips(bet)}`,
   ].filter(Boolean);
 
   return (
     <Popover.Root>
       <Popover.Trigger
-        className={`w-full min-w-0 rounded-xl px-0.5 text-center transition-opacity duration-300 ${folded ? "opacity-60" : ""}`}
+        className={`w-full min-w-0 rounded-xl px-0.5 text-center transition-opacity duration-300 ${status === "folded" ? "opacity-60" : ""}`}
       >
         <span
           className={`relative mx-auto block ${large ? "size-16 @2xl:size-24" : "size-[3.125rem] short:size-11 @2xl:size-16"}`}
         >
-          <BetMarker bet={folded ? 0 : bet} status={status} />
+          <BetMarker bet={bet} status={status} />
           {isDealer && (
             <span
               aria-hidden
@@ -71,33 +92,27 @@ function InHand({
           )}
         </span>
         <span
-          className={`mt-1.5 block truncate @2xl:mt-2.5 leading-tight ${waiting ? "font-semibold" : ""} ${large ? "text-base @2xl:text-2xl" : "text-[13px] @2xl:text-xl"}`}
+          className={`mt-1.5 block truncate @2xl:mt-2.5 leading-tight ${status === "waiting" ? "font-semibold" : ""} ${large ? "text-base @2xl:text-2xl" : "text-[13px] @2xl:text-xl"}`}
         >
           {player.name}
         </span>
         <span className="sr-only">, {spoken.join(", ")}</span>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner className="z-30" collisionPadding={12} sideOffset={6}>
-          <Popover.Popup className="min-w-40 rounded-2xl bg-control px-4 py-3 text-sm shadow-xl ring-1 shadow-black/40 ring-line transition duration-150 ease-out focus-visible:outline-none data-ending-style:opacity-0 data-starting-style:-translate-y-1 data-starting-style:opacity-0">
-            <Popover.Title className="font-semibold">{player.name}</Popover.Title>
-            <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-5 gap-y-0.5">
-              <dt className="text-dim">Chips left</dt>
-              <dd className="text-right font-semibold">{formatChips(player.stack)}</dd>
-              <dt className="text-dim">In this hand</dt>
-              <dd className="text-right font-semibold">
-                {formatChips(hand.committed[player.id] ?? 0)}
-              </dd>
-            </dl>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
+      <OpponentNumbers hand={hand} player={player} />
     </Popover.Root>
   );
 }
 
 /** Someone between hands, when what they have left is the thing to know. */
-function BetweenHands({ player, table, large }: { player: Player; table: Table; large: boolean }) {
+function OpponentBetweenHands({
+  player,
+  table,
+  large,
+}: {
+  player: Player;
+  table: Table;
+  large: boolean;
+}) {
   const { hand } = table;
   const won = hand ? (winnings(hand)[player.id] ?? 0) : 0;
   const out = player.sittingOut || player.stack === 0;
@@ -153,9 +168,9 @@ export function Opponents({ table, viewer }: { table: Table; viewer?: string | n
             style={{ width: `${Math.min(44, 100 / columns)}%` }}
           >
             {playing ? (
-              <InHand hand={hand} large={shown.length <= 3} player={player} table={table} />
+              <OpponentInHand hand={hand} large={shown.length <= 3} player={player} table={table} />
             ) : (
-              <BetweenHands large={shown.length <= 3} player={player} table={table} />
+              <OpponentBetweenHands large={shown.length <= 3} player={player} table={table} />
             )}
           </li>
         ))}

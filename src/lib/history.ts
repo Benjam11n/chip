@@ -1,3 +1,4 @@
+import { isAutomatic } from "~/engine/events.ts";
 import type { LogEvent, Street } from "~/engine/types.ts";
 import type { LogEntry } from "~/shared/protocol.ts";
 
@@ -12,8 +13,6 @@ export type HistoryLine = {
   mistakes: Mistake[];
 };
 
-/** Things the table does by itself in answer to a move, so undoing the move undoes them too. */
-const AUTOMATIC = new Set<LogEvent["kind"]>(["blind", "street", "returned", "won"]);
 const ACTIONS = new Set<LogEvent["kind"]>([
   "folded",
   "checked",
@@ -34,6 +33,11 @@ function slotOf({ event, by }: HistoryLine): string | null {
  * one line, instead of three that have to be pieced together.
  */
 export function readHistory(log: LogEntry[]): HistoryLine[] {
+  return mergeCorrections(withoutUndos(log)).toReversed();
+}
+
+/** Oldest first, with each undo marked on the move it reversed instead of listed by itself. */
+function withoutUndos(log: LogEntry[]): HistoryLine[] {
   const lines: HistoryLine[] = [];
   for (const { id, event, by } of log.toReversed()) {
     if ((event.kind === "undone" || event.kind === "tookBack") && event.original) {
@@ -44,15 +48,20 @@ export function readHistory(log: LogEntry[]): HistoryLine[] {
       const line = lines[index];
       if (line) {
         line.undone = { by: event.playerId, at: id };
-        let end = index + 1;
-        while (AUTOMATIC.has(lines[end]?.event.kind ?? "dealt")) end++;
-        lines.splice(index + 1, end - index - 1);
+        // Undoing a move also undoes what the table did in answer to it.
+        const next = lines.findIndex((l, i) => i > index && !isAutomatic(l.event));
+        lines.splice(index + 1, (next === -1 ? lines.length : next) - index - 1);
         continue;
       }
     }
     lines.push({ id, event, by, mistakes: [] });
   }
 
+  return lines;
+}
+
+/** Moves each undone line onto the one that replaced it in the same round. Oldest first. */
+function mergeCorrections(lines: HistoryLine[]): HistoryLine[] {
   const replaced = new Set<HistoryLine>();
   let waiting = new Map<string, HistoryLine[]>();
   for (const line of lines) {
@@ -72,10 +81,10 @@ export function readHistory(log: LogEntry[]): HistoryLine[] {
     }
     waiting.delete(slot);
   }
-  return lines.filter((line) => !replaced.has(line)).toReversed();
+  return lines.filter((line) => !replaced.has(line));
 }
 
-export type HistorySection = {
+type HistorySection = {
   id: number;
   hand?: number;
   street?: Street;

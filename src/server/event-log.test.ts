@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import type { LogEntry } from "~/shared/protocol.ts";
 
-import { recordEvents } from "./history.ts";
+import { recordEvents } from "./event-log.ts";
 
 test("a batch crossing the 1,000-event limit drops only the oldest events", () => {
   const log: LogEntry[] = [];

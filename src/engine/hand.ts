@@ -27,10 +27,13 @@ export function waitingOn(table: Table): string[] {
   return hand.order.filter((id) => mustAct(table, hand, id));
 }
 
-/** Still playing, and with nothing left to do until the next street or a raise. */
-export function isInForStreet(table: Table, id: string): boolean {
-  const { hand } = table;
-  return !!hand && isLive(hand, id) && hand.acted.includes(id) && !waitingOn(table).includes(id);
+/** `in` means still playing, with nothing left to do until the next street or a raise. */
+export type RoundStatus = "waiting" | "in" | "folded";
+
+/** Where someone who was dealt in stands this round. */
+export function roundStatus(table: Table, hand: Hand, id: string): RoundStatus {
+  if (!isLive(hand, id)) return "folded";
+  return waitingOn(table).includes(id) ? "waiting" : "in";
 }
 
 export type BettingOptions = {

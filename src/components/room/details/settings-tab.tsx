@@ -4,7 +4,7 @@ import { handInProgress, MAX_STAKE } from "~/engine/table.ts";
 import { useRoom } from "~/hooks/use-room.ts";
 import { formatBlinds, formatChips } from "~/lib/format.ts";
 
-export function GameTab() {
+export function SettingsTab() {
   const { table, isHost, send } = useRoom();
   const playing = handInProgress(table);
   const { smallBlind, bigBlind, buyIn } = table.config;

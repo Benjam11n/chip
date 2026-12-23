@@ -1,3 +1,4 @@
+import type { RoundStatus } from "~/engine/hand.ts";
 import { toFewestChips } from "~/lib/chips.ts";
 import { formatShort } from "~/lib/format.ts";
 
@@ -54,7 +55,7 @@ function BetChip({ bet }: { bet: number }) {
 }
 
 /** Where someone is this round: an empty ring until they act, then their chip or a tick. */
-export function BetMarker({ status, bet }: { status: "waiting" | "in" | "folded"; bet: number }) {
+export function BetMarker({ status, bet }: { status: RoundStatus; bet: number }) {
   return (
     <svg aria-hidden className="size-full overflow-visible" viewBox="0 0 64 64">
       {status === "waiting" ? (

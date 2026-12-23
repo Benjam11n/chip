@@ -1,15 +1,15 @@
 import { Tabs } from "@base-ui/react/tabs";
 
-import { GameTab } from "./game-tab.tsx";
-import { HandRanksTab } from "./hand-ranks-tab.tsx";
 import { HistoryTab } from "./history-tab.tsx";
 import { PlayersTab } from "./players-tab.tsx";
+import { RankingsTab } from "./rankings-tab.tsx";
+import { SettingsTab } from "./settings-tab.tsx";
 
 const TABS = [
   ["Players", PlayersTab],
   ["History", HistoryTab],
-  ["Rankings", HandRanksTab],
-  ["Settings", GameTab],
+  ["Rankings", RankingsTab],
+  ["Settings", SettingsTab],
 ] as const;
 
 /** Everything about the table that isn't the current move. */
@@ -26,7 +26,7 @@ export function TableDetails() {
             {name}
           </Tabs.Tab>
         ))}
-        <Tabs.Indicator className="absolute top-1 left-0 h-9 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg bg-fg transition-all duration-300 ease-out" />
+        <Tabs.Indicator className="absolute top-1 left-0 h-9 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg bg-fg transition-[translate,width] duration-300 ease-out" />
       </Tabs.List>
       {TABS.map(([name, Content]) => (
         <Tabs.Panel

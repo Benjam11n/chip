@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { Standings, standings } from "~/components/table/standings.tsx";
+import { Standings } from "~/components/table/standings.tsx";
 import { Button, buttonClass } from "~/components/ui/button.tsx";
 import { Sheet } from "~/components/ui/sheet.tsx";
+import { standings } from "~/engine/table.ts";
 import { useRoom } from "~/hooks/use-room.ts";
 import { useShare } from "~/hooks/use-share.ts";
 import { formatChips, formatNet } from "~/lib/format.ts";

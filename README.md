@@ -75,11 +75,14 @@ src/
     apply.ts       The way in: runs one command
     hand.ts        Dealing, betting, awarding pots
     pots.ts        Side pots and splitting
-    take-back.ts   Undoing your own move without undoing anyone else's
+    undo.ts        What can be undone, and taking back your own move
+    events.ts      Which log events nobody chose
+    table.ts       Who is seated, dealt in or still playing
     seats.ts       Sitting, leaving, moving, buying chips
   shared/        What phones and the server must agree on: messages and table codes
   server/        Runs on Cloudflare only
     table-room.ts  The Durable Object
+    event-log.ts   Writing the history, newest first
     authorize.ts   Who may do what
     functions.ts   Create and load a table
   routes/        One file per page
@@ -89,7 +92,9 @@ src/
     home/          The landing page
     ui/            Buttons, fields, sheets: nothing that knows about poker
   hooks/         React hooks
-  lib/           Browser-side code without React, such as the live connection
+  lib/           Browser-side code without React
+    room-client.ts The live connection
+    history.ts     Turning the log into the history people read
 e2e/             Several phones playing against the production build
 ```
 

@@ -1,9 +1,8 @@
+import { standings } from "~/engine/table.ts";
 import type { Table } from "~/engine/types.ts";
 import { formatChips, formatNet } from "~/lib/format.ts";
 
-/** What everyone finished with, most chips first, including anyone who left early. */
-export const standings = (table: Table) => table.players.toSorted((a, b) => b.stack - a.stack);
-
+/** What everyone finished with, and whether they are up or down. */
 export function Standings({ table, large = false }: { table: Table; large?: boolean }) {
   const small = large ? "text-base" : "text-sm";
   return (

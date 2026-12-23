@@ -1,5 +1,5 @@
 import { Amount } from "~/components/ui/amount.tsx";
-import { isInForStreet } from "~/engine/hand.ts";
+import { roundStatus } from "~/engine/hand.ts";
 import { winnings } from "~/engine/pots.ts";
 import { handInProgress, seated } from "~/engine/table.ts";
 import type { Player, Table } from "~/engine/types.ts";
@@ -26,7 +26,7 @@ const place = ({ x, y }: Point, reach: number) => ({
   top: `${50 + y * 50 * reach}%`,
 });
 
-const PLACED = "absolute -translate-1/2 transition-all duration-500 ease-out";
+const PLACED = "absolute -translate-1/2 transition-[left,top,opacity] duration-500 ease-out";
 
 function Seat({ player, table }: { player: Player; table: Table }) {
   const { hand } = table;
@@ -38,7 +38,7 @@ function Seat({ player, table }: { player: Player; table: Table }) {
     <div className={`w-52 text-center transition-opacity duration-300 ${out ? "opacity-35" : ""}`}>
       <p className="flex items-center justify-center gap-2 text-2xl leading-tight">
         <span className="truncate">{player.name}</span>
-        {playing && isInForStreet(table, player.id) && <InMark />}
+        {playing && hand && !out && roundStatus(table, hand, player.id) === "in" && <InMark />}
         {table.button === player.id && <DealerMark />}
       </p>
       <p className="display text-4xl leading-tight">

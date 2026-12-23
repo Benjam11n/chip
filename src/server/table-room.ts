@@ -3,8 +3,8 @@ import { DurableObject } from "cloudflare:workers";
 import { apply } from "~/engine/apply.ts";
 import { RuleError } from "~/engine/rules.ts";
 import { createTable } from "~/engine/table.ts";
-import { type Move, takeBack } from "~/engine/take-back.ts";
 import type { Command, SeatCommand, Table } from "~/engine/types.ts";
+import { type Move, rememberMove, takeBack } from "~/engine/undo.ts";
 import {
   type ClientMessage,
   clientMessageSchema,
@@ -15,10 +15,9 @@ import {
 } from "~/shared/protocol.ts";
 
 import { authorize } from "./authorize.ts";
-import { recordEvents, undoEvent } from "./history.ts";
+import { recordEvents } from "./event-log.ts";
 
 const IDLE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_MOVES = 40;
 const MAX_MESSAGE_LENGTH = 4096;
 
 /** Everything kept on disk for one table. */
@@ -137,16 +136,20 @@ export class TableRoom extends DurableObject<Env> {
       if (!isHost) throw new RuleError("Only the host can undo someone else’s move.");
       const last = room.moves.pop();
       if (!last) throw new RuleError("There’s nothing to undo.");
-      recordEvents(room.log, [undoEvent("undone", actor, last)]);
+      recordEvents(room.log, [{ kind: "undone", playerId: actor, original: last.event }], actor);
       room.table = last.before;
     } else if (message.type === "takeBack") {
       const result = takeBack(room.moves, room.table, actor);
       if (!result)
         throw new RuleError("Others have already answered that. Ask the host to undo it.");
-      const removed = room.moves.findLast((move) => move.by === actor);
-      if (!removed) throw new RuleError("There’s nothing to undo.");
-      recordEvents(room.log, [undoEvent("tookBack", actor, removed)]);
-      Object.assign(room, result);
+      const { table, moves, removed } = result;
+      recordEvents(
+        room.log,
+        [{ kind: "tookBack", playerId: actor, original: removed.event }],
+        actor,
+      );
+      room.table = table;
+      room.moves = moves;
     } else {
       authorize(room.table, actor, message.command);
       this.#run(room, message.command, actor);
@@ -158,32 +161,7 @@ export class TableRoom extends DurableObject<Env> {
     const { table, log } = apply(before, command);
     room.table = table;
     recordEvents(room.log, log, actor);
-
-    if (command.type === "deal" || command.type === "act" || command.type === "award") {
-      room.moves = [...room.moves, { before, command, by: actor, event: log[0] }].slice(-MAX_MOVES);
-    } else if (command.type === "buyIn" && log[0]?.kind === "queued") {
-      // A take-back may reverse a bet, never the purchase or its availability.
-      room.moves = room.moves.filter(
-        (move) =>
-          move.before.handCount === table.handCount ||
-          (move.command.type === "deal" && move.before.handCount === table.handCount - 1),
-      );
-      for (const { before: snapshot, command: past } of room.moves) {
-        const player = snapshot.players.find((p) => p.id === command.playerId);
-        if (!player) continue;
-        player.boughtIn += command.amount;
-        if (past.type === "deal") player.stack += command.amount;
-        else player.pendingChips = (player.pendingChips ?? 0) + command.amount;
-      }
-    } else if (command.type === "seat" || command.type === "sitOut") {
-      // Undoing a bet shouldn't also remove someone who sat down after it.
-      room.moves = room.moves.map((move) => ({
-        ...move,
-        before: apply(move.before, command).table,
-      }));
-    } else {
-      room.moves = [];
-    }
+    room.moves = rememberMove(room.moves, { before, after: table, command, by: actor, log });
   }
 
   async #save() {

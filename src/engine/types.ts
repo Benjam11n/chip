@@ -97,5 +97,5 @@ export type LogEvent =
   | { kind: "dealt"; amount: number }
   | { kind: "street"; street: Street }
   | { kind: "blinds"; smallBlind: number; bigBlind: number }
-  | { kind: "undone" | "tookBack"; playerId: string; original?: LogEvent; originalBy?: string }
+  | { kind: "undone" | "tookBack"; playerId: string; original?: LogEvent }
   | { kind: "ended" | "reopened" };

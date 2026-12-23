@@ -11,7 +11,7 @@ const HAND_RANKS = [
   ["High card", "A♥ Q♣ 9♦ 6♠ 3♥"],
 ] as const;
 
-export function HandRanksTab() {
+export function RankingsTab() {
   return (
     <ol className="divide-y divide-line">
       {HAND_RANKS.map(([name, cards]) => (

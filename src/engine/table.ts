@@ -39,6 +39,9 @@ export const seated = (table: Table) => table.players.filter((p) => !p.left);
 export const canBeDealt = (table: Table) =>
   seated(table).filter((p) => p.stack > 0 && !p.sittingOut);
 
+/** Most chips first, including anyone who left early. */
+export const standings = (table: Table) => table.players.toSorted((a, b) => b.stack - a.stack);
+
 /** A hand is running until every pot has been paid out. */
 export const handInProgress = (table: Table) => !!table.hand && table.hand.street !== "done";
 
