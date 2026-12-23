@@ -19,14 +19,14 @@ export function JoinForm() {
         sit(name);
       }}
     >
-      <Field hint={`You start with ${formatChips(table.config.buyIn)} chips.`} label="Your name">
+      <Field hint={`You’ll start with ${formatChips(table.config.buyIn)} chips.`} label="Your name">
         <input
           autoComplete="name"
           className={inputClass}
           defaultValue={savedName()}
           maxLength={MAX_NAME_LENGTH}
           name="name"
-          placeholder="What the table calls you"
+          placeholder="Shown to everyone at the table"
           required
         />
       </Field>

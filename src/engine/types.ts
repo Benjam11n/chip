@@ -6,6 +6,8 @@ export type Player = {
   stack: number;
   /** Total chips bought, shown next to the final count. */
   boughtIn: number;
+  /** Already bought, unavailable until the final pot is paid. */
+  pendingChips?: number;
   sittingOut: boolean;
   /** Left the table. Kept so their final chip count still shows. */
   left: boolean;
@@ -76,12 +78,24 @@ export type SeatCommand = { type: "seat"; playerId: string; name: string };
 export type LogEvent =
   | { kind: "joined" | "left" | "folded" | "checked"; playerId: string }
   | {
-      kind: "blind" | "called" | "bet" | "raised" | "allIn" | "won" | "bought" | "returned";
+      kind:
+        | "blind"
+        | "called"
+        | "bet"
+        | "raised"
+        | "allIn"
+        | "won"
+        | "queued"
+        | "bought"
+        | "returned";
       playerId: string;
       amount: number;
     }
+  | { kind: "satOut" | "returnedToPlay"; playerId: string }
+  | { kind: "moved"; playerId: string; by: 1 | -1 }
+  | { kind: "awarded"; amount: number; winners: string[]; potIndex: number }
   | { kind: "dealt"; amount: number }
   | { kind: "street"; street: Street }
   | { kind: "blinds"; smallBlind: number; bigBlind: number }
-  | { kind: "undone" | "tookBack"; playerId: string }
+  | { kind: "undone" | "tookBack"; playerId: string; original?: LogEvent; originalBy?: string }
   | { kind: "ended" | "reopened" };

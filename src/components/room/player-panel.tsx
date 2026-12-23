@@ -18,7 +18,7 @@ export function PlayerPanel() {
   const notes = [
     myMove ? "Your move" : me?.name,
     table.button === you && "Dealer",
-    bet > 0 && `${formatChips(bet)} in`,
+    bet > 0 && `Bet ${formatChips(bet)}`,
   ].filter(Boolean);
 
   return (
@@ -32,7 +32,7 @@ export function PlayerPanel() {
         </div>
       ) : me ? (
         <div className="group space-y-3">
-          <div className="flex items-center justify-between gap-4 group-has-data-betting:hidden">
+          <div className="flex items-center justify-between gap-4 group-has-data-acting:hidden group-has-data-betting:hidden">
             <p className={myMove ? "font-semibold" : "text-dim"}>{notes.join(" · ")}</p>
             <p className="display text-[28px] leading-none" data-testid="my-stack">
               <Amount value={me.stack} />

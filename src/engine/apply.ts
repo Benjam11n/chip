@@ -6,7 +6,7 @@ import type { Command, LogEvent, SeatCommand, Table } from "./types.ts";
 
 function setBlinds(table: Table, smallBlind: number, bigBlind: number, log: LogEvent[]) {
   rule(isChips(smallBlind) && isChips(bigBlind), "Blinds must be whole chips.");
-  rule(smallBlind <= bigBlind, "The small blind can't be bigger than the big blind.");
+  rule(smallBlind <= bigBlind, "The small blind can’t be bigger than the big blind.");
   rule(!handInProgress(table), "Change blinds between hands.");
   Object.assign(table.config, { smallBlind, bigBlind });
   log.push({ kind: "blinds", smallBlind, bigBlind });
@@ -31,11 +31,14 @@ function run(table: Table, command: Command | SeatCommand, log: LogEvent[]): voi
     case "leave":
       return leave(table, command.playerId, log);
     case "move":
-      return move(table, command.playerId, command.by);
+      move(table, command.playerId, command.by);
+      log.push({ kind: "moved", playerId: command.playerId, by: command.by });
+      return;
     case "buyIn":
       return buyChips(table, command.playerId, command.amount, log);
     case "sitOut":
       findPlayer(table, command.playerId).sittingOut = command.value;
+      log.push({ kind: command.value ? "satOut" : "returnedToPlay", playerId: command.playerId });
       return;
     case "blinds":
       return setBlinds(table, command.smallBlind, command.bigBlind, log);
@@ -52,5 +55,13 @@ export function apply(
   const table = structuredClone(before);
   const log: LogEvent[] = [];
   run(table, command, log);
+  // Includes folds, departures and automatic payouts, as well as manual awards.
+  if (handInProgress(before) && !handInProgress(table)) {
+    for (const player of table.players) {
+      if (!player.pendingChips) continue;
+      player.stack += player.pendingChips;
+      delete player.pendingChips;
+    }
+  }
   return { table, log };
 }

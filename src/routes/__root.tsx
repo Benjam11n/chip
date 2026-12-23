@@ -7,7 +7,7 @@ import styles from "~/styles.css?url";
 
 const title = "Chip: poker night without the chips";
 const description =
-  "Bring the cards and let everyone's phone hold their chips. Bets, blinds, side pots and stacks, live at your table.";
+  "Bring the cards and let everyone’s phone hold their chips. Bets, blinds, side pots and stacks, live at your table.";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -30,7 +30,7 @@ export const Route = createRootRoute({
   }),
   component: Root,
   notFoundComponent: () => (
-    <MessagePage body="Check the link, or start somewhere new." title="There's nothing here" />
+    <MessagePage body="Check the link and try again." title="Page not found" />
   ),
   errorComponent: () => (
     <MessagePage

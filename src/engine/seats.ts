@@ -34,7 +34,7 @@ export function seat(table: Table, id: string, rawName: string, log: LogEvent[])
     "Someone at the table already has that name.",
   );
   const existing = table.players.find((p) => p.id === id);
-  rule(!existing || existing.left, "You're already at this table.");
+  rule(!existing || existing.left, "You’re already at this table.");
   rule(seated(table).length < MAX_PLAYERS, "This table is full.");
   if (existing) {
     Object.assign(existing, { name, left: false, sittingOut: false });
@@ -60,7 +60,7 @@ export function move(table: Table, id: string, by: 1 | -1) {
   const here = seated(table);
   const from = here.findIndex((p) => p.id === id);
   const other = here[(from + by + here.length) % here.length];
-  rule(from >= 0 && other, "That player isn't at this table.");
+  rule(from >= 0 && other, "That player isn’t at this table.");
   const a = table.players.findIndex((p) => p.id === id);
   const b = table.players.indexOf(other);
   [table.players[a], table.players[b]] = [other, findPlayer(table, id)];
@@ -71,12 +71,12 @@ export function buyChips(table: Table, id: string, amount: number, log: LogEvent
   const { hand } = table;
   rule(!table.ended, "This game has ended.");
   rule(isChips(amount), "Buy a whole number of chips.");
-  rule(player.stack + amount <= MAX_STACK, "That's too many chips.");
-  rule(
-    !(hand && handInProgress(table) && isLive(hand, id)),
-    "Finish this hand before buying more chips.",
-  );
-  player.stack += amount;
+  rule(!player.left, "That player has left.");
+  const pending = player.pendingChips ?? 0;
+  rule(player.stack + pending + amount <= MAX_STACK, "That’s too many chips.");
+  const deferred = hand && handInProgress(table) && isLive(hand, id);
+  if (deferred) player.pendingChips = pending + amount;
+  else player.stack += amount;
   player.boughtIn += amount;
-  log.push({ kind: "bought", playerId: id, amount });
+  log.push({ kind: deferred ? "queued" : "bought", playerId: id, amount });
 }

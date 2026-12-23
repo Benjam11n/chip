@@ -11,8 +11,8 @@ export function GameTab() {
   if (!isHost) {
     return (
       <p className="text-dim">
-        Blinds are {formatBlinds(table.config)} and a buy-in is {formatChips(buyIn)}. The host can
-        change blinds and end the game.
+        Blinds are {formatBlinds(table.config)} and the buy-in is {formatChips(buyIn)}. Only the
+        host can change blinds or end the game.
       </p>
     );
   }
@@ -69,7 +69,9 @@ export function GameTab() {
       >
         End game
       </Button>
-      {playing && <p className="text-sm text-dim">Both are available once this hand is over.</p>}
+      {playing && (
+        <p className="text-sm text-dim">You can change blinds or end the game after this hand.</p>
+      )}
     </div>
   );
 }

@@ -8,14 +8,14 @@ import { PlayersTab } from "./players-tab.tsx";
 const TABS = [
   ["Players", PlayersTab],
   ["History", HistoryTab],
-  ["Hands", HandRanksTab],
-  ["Game", GameTab],
+  ["Rankings", HandRanksTab],
+  ["Settings", GameTab],
 ] as const;
 
 /** Everything about the table that isn't the current move. */
 export function TableDetails() {
   return (
-    <Tabs.Root className="flex min-h-0 w-full flex-col" defaultValue="Players">
+    <Tabs.Root className="flex h-[68dvh] min-h-0 w-full flex-col lg:h-auto" defaultValue="Players">
       <Tabs.List className="relative mb-3 grid shrink-0 grid-cols-4 rounded-xl bg-well p-1">
         {TABS.map(([name]) => (
           <Tabs.Tab

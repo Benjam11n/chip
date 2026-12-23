@@ -174,7 +174,7 @@ export function act(table: Table, id: string, street: Street, action: Action, lo
   const { hand } = table;
   rule(hand?.street === street, "The round has moved on. Look again before you act.");
   const options = bettingOptions(table, id);
-  rule(options, "You're already in. Wait for the others.");
+  rule(options, "You’re already in. Wait for the others.");
   const player = findPlayer(table, id);
   const bet = hand.bets[id] ?? 0;
 
@@ -182,10 +182,10 @@ export function act(table: Table, id: string, street: Street, action: Action, lo
     hand.folded.push(id);
     log.push({ kind: "folded", playerId: id });
   } else if (action.type === "check") {
-    rule(options.canCheck, `You need to call ${options.call} or fold.`);
+    rule(options.canCheck, `You need to call ${options.call.toLocaleString("en-US")} or fold.`);
     log.push({ kind: "checked", playerId: id });
   } else if (action.type === "call") {
-    rule(!options.canCheck, "There's nothing to call.");
+    rule(!options.canCheck, "There’s nothing to call.");
     // Someone may have raised a moment ago. Take only what was agreed to, then ask again.
     const amount = pay(table, hand, id, Math.min(action.to - bet, options.call));
     rule(amount > 0, "The bet has changed. Look again before you act.");
@@ -194,8 +194,8 @@ export function act(table: Table, id: string, street: Street, action: Action, lo
     const { to } = action;
     rule(options.raise, "You can only call or fold here.");
     rule(isChips(to), "Bet a whole number of chips.");
-    rule(to <= options.raise.max, "You don't have that many chips.");
-    rule(to >= options.raise.min, `The minimum is ${options.raise.min}.`);
+    rule(to <= options.raise.max, "You don’t have that many chips.");
+    rule(to >= options.raise.min, `The minimum is ${options.raise.min.toLocaleString("en-US")}.`);
     const opening = hand.currentBet === 0;
     pay(table, hand, id, to - bet);
     // An all-in below the minimum keeps the previous raise size.
@@ -213,15 +213,16 @@ export function act(table: Table, id: string, street: Street, action: Action, lo
 export function award(table: Table, potIndex: number, winners: string[], log: LogEvent[]) {
   const { hand } = table;
   const pot = hand?.pots[potIndex];
-  rule(hand?.street === "showdown" && pot, "There's no pot to award.");
+  rule(hand?.street === "showdown" && pot, "There’s no pot to award.");
   rule(pot.winners.length === 0, "That pot has already been awarded.");
   const unique = [...new Set(winners)];
   rule(unique.length > 0, "Choose who won.");
   rule(
     unique.every((id) => pot.eligible.includes(id)),
-    "That player can't win this pot.",
+    "That player can’t win this pot.",
   );
   pot.winners = unique;
+  log.push({ kind: "awarded", potIndex, amount: pot.amount, winners: unique });
   payPot(table, hand, potIndex, log);
   if (hand.pots.every((p) => p.winners.length > 0)) hand.street = "done";
 }

@@ -97,7 +97,10 @@ function Room({ code, initial }: { code: string; initial: Snapshot }) {
             ) : (
               <div className="flex flex-col items-center gap-3">
                 {url && <QrCode className="size-36 lg:size-56" url={url} />}
-                <p className="display text-3xl tracking-[0.12em] lg:text-4xl">{code}</p>
+                <div className="text-center">
+                  <p className="text-sm text-dim">Scan to join, or enter this code</p>
+                  <p className="display text-3xl tracking-[0.12em] lg:text-4xl">{code}</p>
+                </div>
               </div>
             )}
           </div>

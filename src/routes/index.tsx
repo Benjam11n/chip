@@ -21,7 +21,7 @@ function Hero() {
           You bring the cards. We&rsquo;ll be the chips.
         </h1>
         <p className="mt-5 text-lg text-dim short:mt-3 short:text-base lg:mt-7 lg:text-xl">
-          Everyone&rsquo;s phone holds their stack. No app, no accounts.
+          Track everyone&rsquo;s chips from their phones. No app or account needed.
         </p>
       </div>
       <div className="mt-auto lg:absolute lg:inset-x-0 lg:bottom-0">
@@ -48,7 +48,7 @@ function HomePage() {
               One hand, on everyone&rsquo;s phone
             </h2>
             <p className="mt-4 text-lg text-pretty text-dim lg:text-xl">
-              Every bet shows up for the whole table straight away.
+              Every bet shows up for the whole table instantly.
             </p>
           </div>
           <LivePhones />
@@ -67,7 +67,7 @@ function HomePage() {
         </section>
       </main>
       <footer className="px-5 pb-8 text-center text-sm text-dim">
-        Chip keeps names and chip counts only. Tables are deleted after a week without play.
+        Chip stores player names and game history. Tables are deleted after a week without play.
       </footer>
     </div>
   );

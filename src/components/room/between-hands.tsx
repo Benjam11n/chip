@@ -19,7 +19,7 @@ export function BetweenHands() {
           size="lg"
           variant="primary"
         >
-          Buy {formatChips(buyIn)} more
+          Buy {formatChips(buyIn)} chips
         </Button>
         {ready && (
           <Button className="w-full" onClick={() => send({ type: "deal" })}>

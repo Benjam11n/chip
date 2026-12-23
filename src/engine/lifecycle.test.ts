@@ -59,7 +59,6 @@ const blocked: (Command | SeatCommand)[] = [
   { type: "blinds", smallBlind: 10, bigBlind: 20 },
   { type: "move", playerId: "b", by: -1 },
   { type: "end", value: true },
-  { type: "buyIn", playerId: "a", amount: 100 },
   { type: "leave", playerId: "b" },
 ];
 for (const command of blocked) {
@@ -91,4 +90,43 @@ test("a rebuy at the stack limit counts once and invalid amounts never change ei
     expect(() => run(table, { type: "buyIn", playerId: "a", amount })).toThrow(RuleError);
   }
   expect(table.players[0]).toMatchObject({ stack: 1e9, boughtIn: 1e9 });
+});
+
+test("multiple live purchases cannot raise the all-in limit and settle once on departure", () => {
+  const buy = { type: "buyIn", playerId: "a", amount: 100 } as const;
+  const hand = run(tableOf({ a: 100, b: 100 }), deal, buy, buy);
+  expect(hand.players[0]).toMatchObject({ stack: 95, pendingChips: 200, boughtIn: 300 });
+  expect(() => run(hand, act(hand, "a", { type: "raise", to: 101 }))).toThrow(RuleError);
+  const finished = run(hand, { type: "leave", playerId: "a" });
+  expect(finished.players.map((p) => p.stack)).toEqual([295, 105]);
+  expect(finished.players[0]?.pendingChips).toBeUndefined();
+  const returned = run(finished, { type: "seat", playerId: "a", name: "A" }, deal);
+  expect(returned.players[0]?.stack).toBe(285);
+});
+
+test("buying at showdown leaves all side pots intact until the final award", () => {
+  const start = run(tableOf({ a: 100, b: 50, c: 100 }), deal);
+  const showdown = run(
+    start,
+    act(start, "a", { type: "raise", to: 100 }),
+    act(start, "b", { type: "call", to: 50 }),
+    act(start, "c", { type: "call", to: 100 }),
+  );
+  const bought = run(showdown, { type: "buyIn", playerId: "b", amount: 1000 });
+  expect(bought.hand?.pots).toEqual(showdown.hand?.pots);
+  const partial = run(bought, { type: "award", potIndex: 0, winners: ["b"] });
+  expect(partial.players[1]).toMatchObject({ stack: 150, pendingChips: 1000 });
+  const finished = run(partial, { type: "award", potIndex: 1, winners: ["c"] });
+  expect(finished.players.map((p) => p.stack)).toEqual([0, 1150, 100]);
+});
+
+test("a player who already folded receives the new chips immediately", () => {
+  const start = run(tableOf({ a: 100, b: 100, c: 100 }), deal);
+  const table = run(start, act(start, "b", { type: "fold" }), {
+    type: "buyIn",
+    playerId: "b",
+    amount: 100,
+  });
+  expect(table.players[1]).toMatchObject({ stack: 195, boughtIn: 200 });
+  expect(waitingOn(table)).not.toContain("b");
 });

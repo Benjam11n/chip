@@ -24,7 +24,9 @@ export function Sheet({
             <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
             <Dialog.Close className={buttonClass("text", "sm")}>Close</Dialog.Close>
           </div>
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-6 pb-6">{children}</div>
+          <div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain px-6 pb-6">
+            {children}
+          </div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

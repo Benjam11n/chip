@@ -97,9 +97,9 @@ test("losing the reply to a committed buy-in recovers exactly one purchase", asy
   });
   await takeSeat(ben, code, "Ben");
   const row = await editPlayer(ben, "Ben");
-  await row.getByRole("button", { name: "Buy 1,000" }).click();
+  await row.getByRole("button", { name: "Buy 1,000 chips" }).click();
   await recovered.promise;
-  await expect(row).toContainText("In for 2,000");
+  await expect(row).toContainText("Buy-in 2,000");
   await ben.getByRole("button", { name: "Close" }).click();
   await expect(panel(ben).getByText("Reconnecting…")).toBeHidden();
   await press(ana, "Deal hand 1");
@@ -121,11 +121,11 @@ test("two phones awarding the same pot cannot pay it twice", async ({ browser })
   await press(ben, "Call 990");
 
   await press(ben, "You");
-  await press(ben, "Pay the pot");
+  await press(ben, "Award 2,000 to you");
   const release = await held.promise;
   await shows(ben, 2000);
   await press(ana, "You");
-  await press(ana, "Pay the pot");
+  await press(ana, "Award 2,000 to you");
   // Ben's optimistic win is replaced by Ana's confirmed payout.
   await shows(ben, 0);
   release();
@@ -133,5 +133,5 @@ test("two phones awarding the same pot cannot pay it twice", async ({ browser })
   await ben.reload();
   await shows(ben, 0);
   await shows(ana, 2000);
-  await expect(panel(ben).getByRole("button", { name: "Buy 1,000 more" })).toBeVisible();
+  await expect(panel(ben).getByRole("button", { name: "Buy 1,000 chips" })).toBeVisible();
 });

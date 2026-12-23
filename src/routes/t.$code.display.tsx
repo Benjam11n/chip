@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { TableNotFound } from "~/components/room/table-not-found.tsx";
 import { RoundTable } from "~/components/table/round-table.tsx";
+import { Standings } from "~/components/table/standings.tsx";
 import { QrCode } from "~/components/ui/qr-code.tsx";
 import { useTableUrl } from "~/hooks/use-browser-value.ts";
 import { useRoomConnection } from "~/hooks/use-room.ts";
@@ -33,6 +34,15 @@ function Display({ code, initial }: { code: string; initial: Snapshot }) {
   useWakeLock();
 
   if (gone) return <TableNotFound />;
+  if (table.ended) {
+    return (
+      <main className="mx-auto min-h-dvh w-full max-w-3xl bg-ground px-6 py-6">
+        <h1 className="display text-5xl">Final chips</h1>
+        <p className="mt-2 mb-3 text-xl text-dim">{table.config.name}</p>
+        <Standings large table={table} />
+      </main>
+    );
+  }
   return (
     <main className="flex h-dvh flex-col gap-4 p-6 bg-ground">
       <header className="flex items-start justify-between gap-6">

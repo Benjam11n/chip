@@ -70,15 +70,20 @@ export const newTableSchema = z
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 export type NewTable = z.infer<typeof newTableSchema>;
 
-export type LogEntry = { id: number; at: number; event: LogEvent };
+export type LogEntry = {
+  id: number;
+  at: number;
+  event: LogEvent;
+  by?: string;
+};
 
 export type Snapshot = {
   table: Table;
   /** Newest first. */
   log: LogEntry[];
   online: string[];
-  /** Whether the host has a move to undo. */
-  canUndo: boolean;
+  /** Who made the latest move the host could undo, if there is one. */
+  lastMoveBy: string | null;
   /** Who can take back their own latest move without changing anyone else's. */
   canTakeBack: string[];
 };

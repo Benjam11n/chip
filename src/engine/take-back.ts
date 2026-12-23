@@ -1,9 +1,9 @@
 import { apply } from "./apply.ts";
 import { RuleError } from "./rules.ts";
-import type { Command, Table } from "./types.ts";
+import type { Command, LogEvent, Table } from "./types.ts";
 
 /** One step that can be undone: the table before it, the command, and who gave it. */
-export type Move = { before: Table; command: Command; by: string };
+export type Move = { before: Table; command: Command; by: string; event?: LogEvent };
 
 /** Whether everyone except `playerId` is exactly where they were. */
 function othersUntouched(a: Table, b: Table, playerId: string | null): boolean {

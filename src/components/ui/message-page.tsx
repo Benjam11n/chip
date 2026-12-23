@@ -10,7 +10,7 @@ export function MessagePage({ title, body }: { title: string; body: string }) {
         <h1 className="text-4xl text-balance display">{title}</h1>
         <p className="text-lg text-dim">{body}</p>
         <Link className={buttonClass("primary", "lg")} to="/">
-          Go to the start
+          Back to home
         </Link>
       </div>
     </main>

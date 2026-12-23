@@ -84,7 +84,7 @@ export class RoomClient {
 
   #transmit(message: ClientMessage) {
     if (this.#socket?.readyState !== WebSocket.OPEN) {
-      this.#onError("You're offline. Reconnecting…");
+      this.#onError("You’re offline. Reconnecting…");
       this.#wake();
       return false;
     }
@@ -148,8 +148,8 @@ export class RoomClient {
     this.#attempts = 0;
     this.#server = message.table;
     this.#pending = this.#pending.filter((p) => p.id !== message.ack);
-    const { you, log, online, canUndo, canTakeBack } = message;
-    this.#update({ you, log, online, canUndo, canTakeBack, connected: true });
+    const { you, log, online, lastMoveBy, canTakeBack } = message;
+    this.#update({ you, log, online, lastMoveBy, canTakeBack, connected: true });
   }
 
   #update(patch: Partial<RoomState>) {

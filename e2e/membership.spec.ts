@@ -45,10 +45,11 @@ test("a returning host keeps their chips but the successor controls ending and r
   await press(ana, "Deal hand 1");
   const row = await editPlayer(ana, "Ana");
   await row.getByRole("button", { name: "Leave table" }).click();
+  await row.getByRole("button", { name: "Yes, leave" }).click();
   await shows(ben, 1005);
   await takeSeat(ana, code, "Ana", 995);
   await ben.getByRole("button", { name: "Table", exact: true }).click();
-  await ben.getByRole("tab", { name: "Game" }).click();
+  await ben.getByRole("tab", { name: "Settings" }).click();
   await ben.getByRole("button", { name: "End game" }).click();
   await expect(ana.getByRole("listitem")).toHaveText([/Ben.*1,005/, /Ana.*995/]);
   await expect(ana.getByRole("button", { name: "Keep playing" })).toHaveCount(0);
@@ -70,7 +71,7 @@ test("the TV follows blind changes, a fold and a host undo without taking a seat
   await expect(tv.getByText("Ben", { exact: true })).toBeVisible();
 
   await ana.getByRole("button", { name: "Table", exact: true }).click();
-  await ana.getByRole("tab", { name: "Game" }).click();
+  await ana.getByRole("tab", { name: "Settings" }).click();
   await ana.getByLabel("Small blind").fill("25");
   await ana.getByLabel("Big blind").fill("50");
   await ana.getByRole("button", { name: "Change blinds" }).click();
@@ -79,10 +80,10 @@ test("the TV follows blind changes, a fold and a host undo without taking a seat
   await press(ben, "Deal hand 1");
   await potShows(tv, 75);
   await press(ana, "Fold");
-  await expect(tv.getByText("Ben takes it")).toBeVisible();
+  await expect(tv.getByText("Ben wins 50")).toBeVisible();
   await press(ana, "Undo last");
   await potShows(tv, 75);
-  await expect(tv.getByText("Ben takes it")).toHaveCount(0);
+  await expect(tv.getByText("Ben wins 50")).toHaveCount(0);
   await shows(ben, 950);
   await shows(ana, 975);
 });

@@ -22,7 +22,7 @@ export function createTable(config: TableConfig, hostId: string): Table {
 /** What is wrong with these stakes, or null when they are playable. */
 export function stakesProblem(stakes: Pick<TableConfig, "smallBlind" | "bigBlind" | "buyIn">) {
   if (stakes.smallBlind > stakes.bigBlind) {
-    return "The small blind can't be bigger than the big blind.";
+    return "The small blind can’t be bigger than the big blind.";
   }
   if (stakes.buyIn < stakes.bigBlind) return "The buy-in must cover at least one big blind.";
   return null;
@@ -30,7 +30,7 @@ export function stakesProblem(stakes: Pick<TableConfig, "smallBlind" | "bigBlind
 
 export function findPlayer(table: Table, id: string): Player {
   const player = table.players.find((p) => p.id === id);
-  rule(player, "That player isn't at this table.");
+  rule(player, "That player isn’t at this table.");
   return player;
 }
 

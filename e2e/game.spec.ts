@@ -20,6 +20,10 @@ test("three phones play a hand in any order, take back a slip and end the game",
   // The raise asks Cat again.
   await press(cat, "Call 90");
   await expect(panel(cat).getByText("Waiting for Ben")).toBeVisible();
+  await expect(cat.getByRole("button", { name: /^Ana.*in, bet 100$/ })).toBeVisible();
+  await cat.getByRole("button", { name: /^Ben.*still to act, bet 5$/ }).click();
+  await expect(cat.getByRole("dialog", { name: "Ben" })).toContainText("Chips left995");
+  await cat.keyboard.press("Escape");
   await press(ben, "Call 95");
 
   for (const _ of ["flop", "turn", "river"]) {
@@ -28,12 +32,12 @@ test("three phones play a hand in any order, take back a slip and end the game",
     await press(ben, "Check");
   }
   await press(cat, "Ben");
-  await press(cat, "Pay the pot");
+  await press(cat, "Award 300 to Ben");
   await shows(ben, 1200);
   await shows(ana, 900);
 
   await ana.getByRole("button", { name: "Table", exact: true }).click();
-  await ana.getByRole("tab", { name: "Game" }).click();
+  await ana.getByRole("tab", { name: "Settings" }).click();
   await ana.getByRole("button", { name: "End game" }).click();
   await expect(cat.getByRole("heading", { name: "Final chips" })).toBeVisible();
   await expect(cat.getByRole("listitem")).toHaveText([/Ben.*1,200/, /Ana.*900/, /Cat.*900/]);
@@ -119,7 +123,7 @@ test("phones catch up after losing their connection", async ({ browser }) => {
 test("unknown tables say so", async ({ browser }) => {
   const page = await phone(browser);
   await page.goto("/t/ZZZZZ");
-  await expect(page.getByRole("heading", { name: "That table isn't here" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Table not found" })).toBeVisible();
 });
 
 test("the TV view says so when its table has been deleted", async ({ browser }) => {
@@ -128,7 +132,7 @@ test("the TV view says so when its table has been deleted", async ({ browser }) 
   // Tables take a week to expire, so answer the way the server does once one has.
   await tv.routeWebSocket(/\/ws\//, (socket) => socket.send(JSON.stringify({ type: "gone" })));
   await tv.goto(`/t/${code}/display`);
-  await expect(tv.getByRole("heading", { name: "That table isn't here" })).toBeVisible();
+  await expect(tv.getByRole("heading", { name: "Table not found" })).toBeVisible();
 });
 
 test("the landing page leads to a new table or an existing one", async ({ browser }) => {

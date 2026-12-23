@@ -37,9 +37,11 @@ export function PlayersTab() {
           </Button>
         </form>
       )}
-      <p className="mt-4 text-sm text-pretty text-dim">
-        Seats run clockwise, so keep this list in the order people are sitting.
-      </p>
+      {isHost && (
+        <p className="mt-4 text-sm text-pretty text-dim">
+          Seats run clockwise. Keep this list in the order people are sitting.
+        </p>
+      )}
     </div>
   );
 }

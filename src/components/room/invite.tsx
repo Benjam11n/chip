@@ -8,7 +8,7 @@ export function Invite({ code, url }: { code: string; url: string }) {
     <div className="flex flex-col items-center gap-5 py-2">
       <QrCode className="size-56" url={url} />
       <div className="text-center">
-        <p className="text-sm text-dim">or enter this code</p>
+        <p className="text-sm text-dim">Scan to join, or enter this code</p>
         <p className="text-4xl tracking-[0.12em] display">{code}</p>
       </div>
       <Button

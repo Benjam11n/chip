@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useHydrated, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button.tsx";
@@ -7,6 +7,7 @@ import { CODE_LENGTH, normalizeCode } from "~/shared/code.ts";
 
 export function JoinByCode() {
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const [code, setCode] = useState("");
   const ready = code.length === CODE_LENGTH;
   return (
@@ -19,6 +20,7 @@ export function JoinByCode() {
     >
       <input
         aria-label="Table code"
+        disabled={!hydrated}
         autoCapitalize="characters"
         autoComplete="off"
         className={`${inputClass} h-14! text-lg! font-semibold uppercase placeholder:font-normal placeholder:normal-case`}

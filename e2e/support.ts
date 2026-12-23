@@ -13,7 +13,7 @@ export async function openTable(browser: Browser, host = "Ana") {
   const page = await phone(browser);
   await page.goto("/new");
   await page.getByLabel("Your name").fill(host);
-  await page.getByRole("button", { name: "Open the table" }).click();
+  await page.getByRole("button", { name: "Start table" }).click();
   await expect(page).toHaveURL(/\/t\/\w{5}$/);
   return { page, code: page.url().slice(-5) };
 }

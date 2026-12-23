@@ -29,12 +29,16 @@ function ActForSomeone({ ids, onChoose }: { ids: string[]; onChoose: (id: string
     );
   }
   return (
-    <div className="flex w-full flex-wrap justify-center gap-2 pb-2">
+    <div className="flex w-full flex-wrap items-center justify-center gap-2 pb-2">
+      <p className="w-full pt-1 text-center text-sm text-dim">Who are you acting for?</p>
       {ids.map((id) => (
         <Button key={id} onClick={() => onChoose(id)} size="sm">
           {nameOf(id)}
         </Button>
       ))}
+      <Button onClick={() => setOpen(false)} size="sm" variant="text">
+        Cancel
+      </Button>
     </div>
   );
 }
@@ -45,10 +49,10 @@ function SecondaryActions({ children }: { children?: ReactNode }) {
   return (
     <div className="-mx-3 -mb-2 flex flex-wrap items-center justify-center empty:hidden">
       {connected ? (
-        <>
+        <div className="contents group-has-data-betting:hidden">
           {children}
           <UndoButtons />
-        </>
+        </div>
       ) : (
         <output className="py-2 text-sm text-dim">Reconnecting…</output>
       )}
@@ -70,7 +74,7 @@ function Betting({ hand, you }: { hand: Hand; you: string }) {
   return (
     <>
       {actor && actor !== you && (
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between" data-acting>
           <p className="font-semibold">Acting for {nameOf(actor)}</p>
           <Button onClick={() => setActingFor(null)} size="sm" variant="text">
             Cancel

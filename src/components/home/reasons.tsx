@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 
+import { BetMarker } from "~/components/table/bet-marker.tsx";
 import { ChipStack } from "~/components/table/chips.tsx";
-import { InMark } from "~/components/table/marks.tsx";
 import { toPlayableChips } from "~/lib/chips.ts";
 import { formatChips } from "~/lib/format.ts";
 
 function Reason({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <li>
-      <div aria-hidden className="flex h-36 items-end">
+      <div aria-hidden className="flex items-end lg:h-36">
         {children}
       </div>
       <h3 className="display mt-6 text-2xl">{title}</h3>
@@ -39,23 +39,22 @@ export function Reasons() {
   return (
     <ul className="grid gap-14 lg:grid-cols-3 lg:gap-12">
       <Reason
-        body="Bet whenever you're ready. The round moves on once everyone is in."
+        body="Bet whenever you’re ready. The round moves on once everyone is in."
         title="No waiting for turns"
       >
-        <div className="flex max-w-60 flex-wrap gap-2">
+        <div className="flex gap-5">
           {PLAYERS.map(({ name, isIn }) => (
-            <span
-              className={`flex h-11 items-center gap-2 rounded-full px-5 font-semibold ${isIn ? "bg-fg text-ground" : "bg-control"}`}
-              key={name}
-            >
-              {name}
-              {isIn && <InMark />}
-            </span>
+            <div className="text-center" key={name}>
+              <div className="size-14">
+                <BetMarker bet={isIn ? 50 : 0} status={isIn ? "in" : "waiting"} />
+              </div>
+              <p className={`mt-2 text-sm ${isIn ? "" : "font-semibold"}`}>{name}</p>
+            </div>
           ))}
         </div>
       </Reason>
       <Reason
-        body="Someone's all in? Chip splits the pots. You just tap who won."
+        body="Someone’s all in? Chip splits the pots. You just tap who won."
         title="Side pots, sorted"
       >
         <div className="flex items-end gap-10">
@@ -64,8 +63,8 @@ export function Reasons() {
         </div>
       </Reason>
       <Reason
-        body="The host can play for anyone without a phone, and undo a slip."
-        title="Flat battery? Still in"
+        body="The host can act for anyone who doesn’t have one, and undo mistakes."
+        title="Play without a phone"
       >
         <div className="flex items-center gap-4">
           <span className="display grid size-14 place-items-center rounded-full bg-control text-xl">
@@ -73,7 +72,7 @@ export function Reasons() {
           </span>
           <div>
             <p className="text-lg font-semibold">Gus</p>
-            <p className="text-dim">No phone connected</p>
+            <p className="text-dim">Added by the host</p>
           </div>
         </div>
       </Reason>

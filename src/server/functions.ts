@@ -20,7 +20,7 @@ export const createRoom = createServerFn({ method: "POST" })
       // oxlint-disable-next-line no-await-in-loop
       if (await exports.TableRoom.getByName(code).create(data)) return code;
     }
-    throw new Error("Couldn't find a free table code. Try again.");
+    throw new Error("Couldn’t find a free table code. Try again.");
   });
 
 export const getRoom = createServerFn()
@@ -31,6 +31,6 @@ export const getRoom = createServerFn()
     // that can't be sent on to the browser.
     const snapshot = await exports.TableRoom.getByName(code).snapshot();
     if (!snapshot) return null;
-    const { table, log, online, canUndo, canTakeBack } = snapshot;
-    return { table, log, online, canUndo, canTakeBack };
+    const { table, log, online, lastMoveBy, canTakeBack } = snapshot;
+    return { table, log, online, lastMoveBy, canTakeBack };
   });

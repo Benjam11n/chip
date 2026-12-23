@@ -57,7 +57,7 @@ function NewTablePage() {
         });
         await navigate({ to: "/t/$code", params: { code } });
       } catch {
-        setError("The table couldn't be created. Check your connection and try again.");
+        setError("The table couldn’t be created. Check your connection and try again.");
       }
     });
   };
@@ -81,7 +81,7 @@ function NewTablePage() {
   return (
     <main className="min-h-dvh px-5 py-6 bg-ground">
       <div className="mx-auto max-w-md">
-        <Link className={`${buttonClass("text", "sm")} -ml-3`} to="/">
+        <Link className={`${buttonClass("text", "sm")} -ml-4`} to="/">
           Back
         </Link>
         <h1 className="mt-4 mb-8 text-4xl display">Start a table</h1>
@@ -92,7 +92,7 @@ function NewTablePage() {
               className={inputClass}
               maxLength={MAX_NAME_LENGTH}
               name="hostName"
-              placeholder="What the table calls you"
+              placeholder="Shown to everyone at the table"
               required
               defaultValue={rememberedName}
             />
@@ -116,7 +116,7 @@ function NewTablePage() {
                     s.bigBlind === stakes.bigBlind &&
                     s.buyIn === stakes.buyIn
                   }
-                  className="h-16! flex-col gap-0! px-2! aria-pressed:bg-fg aria-pressed:text-ground"
+                  className="h-16! flex-col gap-0! rounded-2xl! px-2! aria-pressed:bg-fg aria-pressed:text-ground"
                   key={s.bigBlind}
                   onClick={() => setStakes(s)}
                 >
@@ -137,7 +137,7 @@ function NewTablePage() {
             </p>
           )}
           <Button className="w-full" disabled={pending} size="lg" type="submit" variant="primary">
-            {pending ? "Setting the table…" : "Open the table"}
+            {pending ? "Starting the table…" : "Start table"}
           </Button>
         </form>
       </div>

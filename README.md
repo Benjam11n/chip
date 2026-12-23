@@ -19,6 +19,18 @@ pnpm dev:lan    # also reachable from phones on the same Wi-Fi
 | `pnpm e2e`        | Several phones playing against the production build       |
 | `pnpm run deploy` | Ship to Cloudflare (needs `pnpm exec cf auth login` once) |
 
+## Buy-ins and history
+
+Buy chips from the Players tab at any time during a game. If you're still in the hand,
+the purchase counts toward your total buy-ins immediately and joins your playable stack
+after the last pot is paid. Between hands or after folding, chips are available immediately.
+
+History lists the latest 1,000 events, newest first. An undone move is struck out on the same line
+as the move that replaced it. Anyone with the table link
+can open **View history** from the final results without restarting play. Tables expire
+seven days after the last saved action. If anyone is still connected at that check,
+the server checks again a week later.
+
 ## Testing
 
 Run `pnpm test` for the rules and server permissions. The pot tests compare the engine

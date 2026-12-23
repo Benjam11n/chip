@@ -134,7 +134,7 @@ describe("betting", () => {
 
   test("refuses a second move, and a tap meant for the last round", () => {
     const t = play(run(tableOf({ a: 1000, b: 1000, c: 1000 }), { type: "deal" }), ["a", "call"]);
-    expect(() => apply(t, act(t, "a", { type: "check" }))).toThrow("You're already in");
+    expect(() => apply(t, act(t, "a", { type: "check" }))).toThrow("You’re already in");
     const flop = play(t, ["b", "call"], ["c", "check"]);
     expect(() => apply(flop, act(t, "c", { type: "check" }))).toThrow("The round has moved on");
   });
