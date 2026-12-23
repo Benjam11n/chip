@@ -6,12 +6,27 @@ export const CHIP_HEIGHT = 6;
 const MAX_COLUMN = 10;
 
 /** One chip seen from the side. Its place in the pile nudges it and turns its edge spots. */
-export function SideChip({ chip, column, index }: { chip: Chip; column: number; index: number }) {
+export function SideChip({
+  chip,
+  column,
+  index,
+  landing = true,
+}: {
+  chip: Chip;
+  column: number;
+  index: number;
+  /** Drops into place when it first appears. */
+  landing?: boolean;
+}) {
   const seed = (index * 7 + chip.value * 3 + column * 5) % 11;
   return (
     <g
-      className="transition duration-300 ease-out starting:-translate-y-4 starting:opacity-0"
-      style={{ transitionDelay: `${index * 18}ms` }}
+      className={
+        landing
+          ? "transition duration-300 ease-out starting:-translate-y-4 starting:opacity-0"
+          : undefined
+      }
+      style={landing ? { transitionDelay: `${index * 18}ms` } : undefined}
     >
       <g transform={`translate(${(seed % 3) * 0.5} 0)`}>
         <rect fill={chip.body} height={CHIP_HEIGHT - 0.7} rx={1.4} width={CHIP_WIDTH - 1} />
