@@ -1,2 +1,11 @@
 # Delay newly published packages by 7 days to reduce exposure to fast-moving supply-chain compromises.
 minimumReleaseAge: 10080
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+# One Vite and one Vitest across the tree: the copies bundled with Vite+.
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vitest@*: 5.1.2

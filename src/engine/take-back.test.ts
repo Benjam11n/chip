@@ -1,0 +1,80 @@
+import { describe, expect, test } from "vite-plus/test";
+
+import { apply } from "./apply.ts";
+import { waitingOn } from "./hand.ts";
+import { createTable } from "./table.ts";
+import { type Move, takeBack } from "./take-back.ts";
+import type { Action, Command, Table } from "./types.ts";
+
+/** Three players, Ann on the button, and every move remembered the way the server does. */
+function game(...actions: [string, Action][]) {
+  let table = createTable({ name: "Test", smallBlind: 5, bigBlind: 10, buyIn: 1000 }, "ann");
+  for (const id of ["ann", "bo", "cy"]) {
+    ({ table } = apply(table, { type: "seat", playerId: id, name: id }));
+  }
+  const moves: Move[] = [];
+  const run = (by: string, command: Command) => {
+    moves.push({ before: table, command, by });
+    ({ table } = apply(table, command));
+  };
+  run("ann", { type: "deal" });
+  for (const [id, action] of actions) {
+    run(id, { type: "act", playerId: id, street: table.hand?.street ?? "done", action });
+  }
+  return { table, moves };
+}
+
+const check: Action = { type: "check" };
+const fold: Action = { type: "fold" };
+const call = (to: number): Action => ({ type: "call", to });
+const raise = (to: number): Action => ({ type: "raise", to });
+const undo = ({ table, moves }: { table: Table; moves: Move[] }, by: string) =>
+  takeBack(moves, table, by);
+
+describe("taking back a move", () => {
+  test("keeps what others did since", () => {
+    const result = undo(game(["ann", fold], ["bo", call(10)]), "ann");
+    expect(result?.table.hand).toMatchObject({ folded: [], bets: { bo: 10, cy: 10 } });
+    expect(result && waitingOn(result.table)).toEqual(["cy", "ann"]);
+    expect(result?.moves.map((move) => move.by)).toEqual(["ann", "bo"]);
+  });
+
+  test("a raise can go until someone answers it", () => {
+    expect(undo(game(["ann", raise(40)]), "ann")?.table.hand?.currentBet).toBe(10);
+    expect(undo(game(["ann", raise(40)], ["bo", fold]), "ann")).toBeNull();
+  });
+
+  test("the last one in can reopen the round, until anyone plays the next", () => {
+    const preflop: [string, Action][] = [
+      ["ann", call(10)],
+      ["bo", call(10)],
+      ["cy", check],
+    ];
+    expect(undo(game(...preflop), "cy")?.table.hand?.street).toBe("preflop");
+    expect(undo(game(...preflop, ["bo", check]), "cy")).toBeNull();
+  });
+});
+
+test("successive take-backs use the corrected history without resurrecting a fold", () => {
+  const original = game(["ann", fold], ["bo", call(10)]);
+  const first = undo(original, "ann");
+  if (!first) throw new Error("Expected to restore Ann");
+  const second = undo(first, "bo");
+  expect(second).toEqual(game());
+  expect(original.table.hand?.folded).toEqual(["ann"]);
+  expect(original.table.hand?.bets).toEqual({ bo: 10, cy: 10 });
+});
+
+test("taking back an unanswered fold reverses the automatic payout and refund", () => {
+  const before = game(["ann", raise(100)], ["bo", fold]);
+  const finished = game(["ann", raise(100)], ["bo", fold], ["cy", fold]);
+  expect(finished.table.hand?.street).toBe("done");
+  expect(undo(finished, "cy")).toEqual(before);
+});
+
+test("a player cannot undo a previous street while another player is deciding", () => {
+  const flop = game(["ann", call(10)], ["bo", call(10)], ["cy", check]);
+  expect(flop.table.hand?.street).toBe("flop");
+  expect(undo(flop, "ann")).toBeNull();
+  expect(undo(flop, "bo")).toBeNull();
+});
