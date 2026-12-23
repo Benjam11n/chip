@@ -54,7 +54,7 @@ export function Reasons() {
         </div>
       </Reason>
       <Reason
-        body="Someone’s all in? Chip splits the pots. You just tap who won."
+        body="Chip works out who can win what. You just tap the winners."
         title="Side pots, sorted"
       >
         <div className="flex items-end gap-10">
