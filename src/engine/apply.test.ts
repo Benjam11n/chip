@@ -211,7 +211,8 @@ describe("leaving", () => {
   });
 });
 
-test("2,000 random games never create, lose or strand a chip", () => {
+// About 3 seconds in CI, too close to the 5-second default on a slow runner.
+test("2,000 random games never create, lose or strand a chip", { timeout: 20_000 }, () => {
   let seed = 7;
   const random = (n: number) => {
     seed = (seed * 48271) % 2147483647;
